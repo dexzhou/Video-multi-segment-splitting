@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频小工具-多段裁剪-joody-v1</title>
+    <style>
+        /* 保持原有有样式不变 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f0f0;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        @media (min-width: 768px) {
+            .header-content {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .tool-description {
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background-color: #165DFF;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0E42D2;
+        }
+        
+        .btn-secondary {
+            background-color: #36D399;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #2AA776;
+        }
+        
+        .btn-control {
+            background-color: #e0e0e0;
+            color: #333;
+            padding: 4px 10px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-control:hover {
+            background-color: #d0d0d0;
+        }
+        
+        .btn-copy {
+            background-color: #2563EB;
+            color: white;
+            padding: 3px 8px;
+            font-size: 0.85rem;
+        }
+        
+        .btn-copy:hover {
+            background-color: #1D4ED8;
+        }
+        
+        .btn-add {
+            background-color: #4CAF50;
+            color: white;
+            padding: 4px 10px;
+            font-size: 0.9rem;
+            min-width: 30px;
+        }
+        
+        .btn-add:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-remove {
+            background-color: #f44336;
+            color: white;
+            padding: 4px 10px;
+            font-size: 0.9rem;
+            min-width: 30px;
+        }
+        
+        .btn-remove:hover {
+            background-color: #d32f2f;
+        }
+        
+        main {
+            flex: 1;
+            padding: 30px 0;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 20px;
+        }
+        
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        @media (min-width: 768px) {
+            .form-row {
+                flex-direction: row;
+            }
+            
+            .form-col-6 {
+                flex: 6;
+            }
+            
+            .form-col-4 {
+                flex: 4;
+            }
+            
+            .form-col-3 {
+                flex: 3;
+            }
+            
+            .form-col-2 {
+                flex: 2;
+            }
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .size-select-container {
+            display: inline-block;
+        }
+        
+        .size-select {
+            width: 150px !important;
+            min-width: auto !important;
+        }
+        
+        input[type="text"]::placeholder {
+            color: #999;
+        }
+        
+        .help-text {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 3px;
+        }
+        
+        .video-container {
+            background-color: #000;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        video {
+            max-width: 100%;
+            max-height: 500px;
+        }
+        
+        .controls {
+            margin-bottom: 20px;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .control-label {
+            font-size: 0.9rem;
+            color: #555;
+            white-space: nowrap;
+        }
+        
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .time-display {
+            font-size: 0.85rem;
+            color: #555;
+            min-width: 110px;
+        }
+        
+        .time-display:last-child {
+            text-align: right;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 4px;
+            border-radius: 2px;
+            background-color: #eee;
+            appearance: none;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #165DFF;
+        }
+        
+        .time-segments {
+            margin: 20px 0;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .segment-header {
+            display: flex;
+            padding: 10px 15px;
+            background-color: #f9f9f9;
+            font-weight: 500;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .segment-row {
+            display: flex;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .segment-row:not(.new-segment) {
+            opacity: 0.7;
+            background-color: #fafafa;
+        }
+        
+        .segment-row.new-segment {
+            opacity: 1;
+            background-color: #f0f7ff;
+            border-left: 3px solid #165DFF;
+            transform: scale(1.01);
+        }
+        
+        .segment-row:last-child {
+            border-bottom: none;
+        }
+        
+        .segment-cell {
+            flex: 1;
+        }
+        
+        .segment-cell.index {
+            flex: 0.5;
+            min-width: 40px;
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .segment-cell.start-time {
+            flex: 3;
+        }
+        
+        .segment-cell.end-time {
+            flex: 3;
+        }
+        
+        .segment-cell.controls {
+            flex: 1;
+            min-width: 100px;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .invalid-time {
+            border-color: #ff4444 !important;
+            color: #ff4444 !important;
+        }
+        
+        .segment-row[data-order="1"] .set-start-btn,
+        .segment-row[data-order="1"] .set-end-btn {
+            color: black !important;
+        }
+        
+        .output-mode {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+        }
+        
+        .mode-options {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .mode-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .copy-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        
+        .command-group {
+            margin-bottom: 25px;
+        }
+        
+        .command-label {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: block;
+            color: #555;
+        }
+        
+        .copy-overlay {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+        }
+        
+        .code-block {
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            padding: 12px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        
+        .code-dark {
+            background-color: #2d2d2d;
+            color: #f0f0f0;
+        }
+        
+        .code-light {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .info-box {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 10px 15px;
+            margin-top: 15px;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.85rem;
+            color: #856404;
+        }
+        
+        .warning-box {
+            background-color: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 10px 15px;
+            margin-top: 10px;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.85rem;
+            color: #c62828;
+            font-weight: bold;
+        }
+        
+        .status-message {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .status-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-error {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .file-info {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .file-info strong {
+            color: #333;
+        }
+        
+        .file-info .text-muted {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease-in-out 1;
+        }
+        
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 20px 0;
+            margin-top: auto;
+        }
+        
+        .footer-content {
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        
+        /* 新增：命令长度显示样式 */
+        .command-length-info {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 767px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .control-group {
+                flex-wrap: wrap;
+            }
+            
+            .segment-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .segment-cell.index {
+                margin-bottom: 10px;
+            }
+            
+            .size-select {
+                width: auto !important;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+            }
+            
+            .tool-description {
+                padding: 20px 10px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <button id="browseBtn" class="btn btn-primary">
+                选择视频
+            </button>
+            <h1>视频小工具-多段裁剪</h1>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="descriptionSection" class="section">
+            <div class="tool-description">
+                这个工具的作用很简单，就是选择多个时间段，然后生成ffmpeg编码，让你在cmd或者bat调用ffmpeg处理视频。<br>没有其他的功能，如果你没有用过ffmpeg，请百度一下“<a href="https://www.baidu.com/s?ie=utf-8&f=8&rsv_bp=1&rsv_idx=1&tn=baidu&wd=ffmpeg%E5%AE%89%E8%A3%85%E5%92%8C%E8%AE%BE%E7%BD%AE%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F" target="_blank">ffmpeg安装和设置环境变量</a>”。
+            </div>
+        </section>
+
+        <section class="section hidden" id="videoSection">
+            <div class="card">
+                <h2>视频预览与裁剪参数</h2>
+                <div class="controls">
+                    <div class="control-group">
+                        <span class="control-label">播放速度：</span>
+                        <button id="speedDown" class="btn btn-control">-</button>
+                        <span id="speedValue">1.0x</span>
+                        <button id="speedUp" class="btn btn-control">+</button>
+                        
+                        <span class="control-label" style="margin-left: 15px;">播放尺寸：</span>
+                        <div class="size-select-container">
+                            <select id="sizeSelect" class="form-control size-select">
+                                <option value="100">100%</option>
+                                <option value="75">75%</option>
+                                <option value="60">60%</option>
+                                <option value="50">50%</option>
+                                <option value="30">30%</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-container">
+                    <video id="videoPlayer" controls></video>
+                </div>
+
+                <div class="progress-container">
+                    <span id="currentTime" class="time-display">00:00:00.000</span>
+                    <input type="range" id="progressBar" min="0" max="100" step="0.01" value="0">
+                    <span id="duration" class="time-display">00:00:00.000</span>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 15px;">裁剪时间段设置</h3>
+                    
+                    <div class="time-segments" id="timeSegments">
+                        <div class="segment-header">
+                            <div class="segment-cell index">序号</div>
+                            <div class="segment-cell start-time">开始时间 (时:分:秒.毫秒)</div>
+                            <div class="segment-cell end-time">结束时间 (时:分:秒.毫秒)</div>
+                            <div class="segment-cell controls">操作</div>
+                        </div>
+                        
+                        <div class="segment-row new-segment" data-order="1" data-index="0">
+                            <div class="segment-cell index">1</div>
+                            <div class="segment-cell start-time">
+                                <div style="display: flex; gap: 10px;">
+                                    <input type="text" class="start-time-input" placeholder="00:00:00.000" style="flex: 1;">
+                                    <button class="set-start-btn btn btn-primary">当前位置</button>
+                                </div>
+                            </div>
+                            <div class="segment-cell end-time">
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="set-end-btn btn btn-primary">当前位置</button>
+                                    <input type="text" class="end-time-input" placeholder="00:00:00.000" style="flex: 1;">
+                                </div>
+                            </div>
+                            <div class="segment-cell controls">
+                                <button class="add-segment-btn btn btn-add">+</button>
+                                <button class="remove-segment-btn btn btn-remove" disabled>-</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="output-mode">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 10px;">输出模式</h3>
+                    <div class="mode-options">
+                        <div class="mode-option">
+                            <input type="radio" id="modeA" name="outputMode" value="A" checked>
+                            <label for="modeA">A: 多段视频分别导出（自动添加序号）</label>
+                        </div>
+                        <div class="mode-option">
+                            <input type="radio" id="modeB" name="outputMode" value="B">
+                            <label for="modeB">B: 多段视频裁剪后合并为一个视频</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 15px;">文件路径设置</h3>
+                    
+                    <div id="uploadStatus" class="status-message">
+                        <span id="statusText"></span>
+                    </div>
+
+                    <input type="file" id="videoInput" accept="video/*" class="hidden">
+
+                    <div class="form-row">
+                        <div class="form-col-6">
+                            <div class="form-group">
+                                <label for="videoFolder">原始视频所在文件夹（必填）</label>
+                                <input type="text" id="videoFolder" placeholder="例如：D:\电影">
+                                <span class="help-text">视频文件所在的文件夹完整路径，无需包含文件名</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-col-4">
+                            <div class="form-group">
+                                <label for="outputFileName">输出视频名（可选）</label>
+                                <input type="text" id="outputFileName" placeholder="例如：output.mp4">
+                                <span class="help-text">未指定则在原文件名后添加"-裁剪"</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="fileInfo" class="file-info">
+                        <p><strong>选中文件：</strong><span id="selectedFileName"></span></p>
+                        <p class="text-muted">系统将自动组合文件夹路径和文件名生成完整路径</p>
+                    </div>
+                </div>
+
+                <button id="generateBtn" class="btn btn-secondary" style="margin-top: 20px;">
+                    生成裁剪命令
+                </button>
+            </div>
+        </section>
+        
+        <section class="section hidden" id="commandSection">
+            <div class="card">
+                <h2>FFmpeg处理命令</h2>
+                
+                <!-- 修改Win+R命令的标题和显示 -->
+                <div class="command-group">
+                    <span class="command-label">1. 适用于Win+R运行（带cmd前缀，长度最多259个字符）：</span>
+                    <div class="copy-container">
+                        <pre id="ffmpegCommandWithCmd" class="code-block code-dark"></pre>
+                        <div class="copy-overlay">
+                            <button id="copyWithCmdBtn" class="btn btn-copy">
+                                复制
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 显示当前代码长度 -->
+                    <div class="command-length-info">
+                        上面代码长度为 <span id="commandLength">0</span> 字符
+                    </div>
+                    <!-- 警告区域 -->
+                    <div id="winRWarning" class="warning-box hidden">
+                        ⚠️ 警告：Win+R命令长度已超过259字符限制，无法直接在Win+R中运行，请使用CMD窗口或BAT文件运行！
+                    </div>
+                </div>
+                
+                <div class="command-group">
+                    <span class="command-label">2. 适用于CMD窗口（不带前缀）：</span>
+                    <div class="copy-container">
+                        <pre id="ffmpegCommandWithoutCmd" class="code-block code-dark"></pre>
+                        <div class="copy-overlay">
+                            <button id="copyWithoutCmdBtn" class="btn btn-copy">
+                                复制
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <span class="command-label">3. BAT文件内容（双击即可运行）：</span>
+                    <div class="copy-container">
+                        <pre id="batContent" class="code-block code-light"></pre>
+                        <div class="copy-overlay">
+                            <button id="copyBatBtn" class="btn btn-copy">
+                                复制
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <button id="downloadBatBtn" class="btn" style="background-color: #555; color: white;">
+                        下载BAT文件
+                    </button>
+                </div>
+                
+                <div class="info-box">
+                    <strong>使用说明：</strong><br>
+                    1. 确保已安装FFmpeg并配置环境变量<br>
+                    2. 文件夹路径中的反斜杠请使用\（不是/）<br>
+                    3. Win+R命令使用英文分号(;)分隔多个命令，最大支持259字符<br>
+                    4. 下载的BAT文件采用ANSI编码，适合Windows系统<br>
+                    5. 未设置结束时间的时间段不会被处理
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <p>视频裁剪命令生成工具 | 基于本地FFmpeg</p>
+        </div>
+    </footer>
+
+    <script>
+        // 全局变量 - 更新Win+R最大长度为259
+        let videoFile = null;
+        let videoFileName = '';
+        let currentPlaybackRate = 1.0;
+        let segmentCount = 1;
+        const WIN_R_MAX_LENGTH = 259; // 更新为259字符限制
+        
+        // DOM元素获取
+        document.addEventListener('DOMContentLoaded', function() {
+            const browseBtn = document.getElementById('browseBtn');
+            const videoInput = document.getElementById('videoInput');
+            
+            if (browseBtn && videoInput) {
+                browseBtn.addEventListener('click', function() {
+                    videoInput.click();
+                    console.log('选择视频按钮被点击，触发文件选择对话框');
+                });
+            } else {
+                console.error('未找到"选择视频"按钮或文件输入框');
+            }
+            
+            initOtherEventListeners();
+        });
+        
+        function initOtherEventListeners() {
+            const videoInput = document.getElementById('videoInput');
+            const uploadStatus = document.getElementById('uploadStatus');
+            const statusText = document.getElementById('statusText');
+            const videoFolderInput = document.getElementById('videoFolder');
+            const outputFileNameInput = document.getElementById('outputFileName');
+            const fileInfo = document.getElementById('fileInfo');
+            const selectedFileNameEl = document.getElementById('selectedFileName');
+            const videoPlayer = document.getElementById('videoPlayer');
+            const videoSection = document.getElementById('videoSection');
+            const commandSection = document.getElementById('commandSection');
+            const descriptionSection = document.getElementById('descriptionSection');
+            const progressBar = document.getElementById('progressBar');
+            const currentTimeEl = document.getElementById('currentTime');
+            const durationEl = document.getElementById('duration');
+            const generateBtn = document.getElementById('generateBtn');
+            const ffmpegCommandWithCmdEl = document.getElementById('ffmpegCommandWithCmd');
+            const ffmpegCommandWithoutCmdEl = document.getElementById('ffmpegCommandWithoutCmd');
+            const batContentEl = document.getElementById('batContent');
+            const copyWithCmdBtn = document.getElementById('copyWithCmdBtn');
+            const copyWithoutCmdBtn = document.getElementById('copyWithoutCmdBtn');
+            const copyBatBtn = document.getElementById('copyBatBtn');
+            const downloadBatBtn = document.getElementById('downloadBatBtn');
+            const speedUpBtn = document.getElementById('speedUp');
+            const speedDownBtn = document.getElementById('speedDown');
+            const speedValueEl = document.getElementById('speedValue');
+            const sizeSelect = document.getElementById('sizeSelect');
+            const timeSegmentsContainer = document.getElementById('timeSegments');
+            const winRWarningEl = document.getElementById('winRWarning');
+            const commandLengthEl = document.getElementById('commandLength');
+            
+            const copyTextarea = document.createElement('textarea');
+            copyTextarea.style.position = 'absolute';
+            copyTextarea.style.width = '1px';
+            copyTextarea.style.height = '1px';
+            copyTextarea.style.opacity = '0';
+            document.body.appendChild(copyTextarea);
+            
+            // 文件选择处理
+            videoInput.addEventListener('change', (e) => {
+                console.log('文件选择发生变化');
+                if (e.target.files.length) {
+                    handleFile(e.target.files[0]);
+                    descriptionSection.classList.add('hidden');
+                } else {
+                    showStatus('未选择文件', true);
+                }
+            });
+            
+            // 视频进度更新
+            videoPlayer.addEventListener('timeupdate', updateProgress);
+            
+            // 进度条控制
+            progressBar.addEventListener('input', () => {
+                const time = (progressBar.value / 100) * videoPlayer.duration;
+                videoPlayer.currentTime = time;
+            });
+            
+            // 生成命令按钮
+            generateBtn.addEventListener('click', validateAndGenerateCommand);
+            
+            // 复制按钮事件
+            copyWithCmdBtn.addEventListener('click', () => {
+                const text = ffmpegCommandWithCmdEl.textContent;
+                if (text) {
+                    if (text.length > WIN_R_MAX_LENGTH) {
+                        showStatus('Win+R命令长度超过限制，建议使用CMD窗口或BAT文件运行', true);
+                    }
+                    copyToClipboard(text, '带CMD前缀的命令已复制到剪贴板');
+                } else {
+                    showStatus('没有可复制的命令', true);
+                }
+            });
+            
+            copyWithoutCmdBtn.addEventListener('click', () => {
+                const text = ffmpegCommandWithoutCmdEl.textContent;
+                if (text) {
+                    copyToClipboard(text, '不带CMD前缀的命令已复制到剪贴板');
+                } else {
+                    showStatus('没有可复制的命令', true);
+                }
+            });
+            
+            copyBatBtn.addEventListener('click', () => {
+                const text = convertToWindowsLineEndings(batContentEl.textContent);
+                if (text) {
+                    copyToClipboard(text, 'BAT文件内容已复制到剪贴板');
+                } else {
+                    showStatus('没有可复制的BAT内容', true);
+                }
+            });
+            
+            // 下载BAT文件
+            downloadBatBtn.addEventListener('click', downloadAnsiFormatBatFile);
+            
+            // 播放速度控制
+            speedUpBtn.addEventListener('click', () => {
+                currentPlaybackRate = Math.min(3.0, currentPlaybackRate + 0.2);
+                updatePlaybackRate();
+            });
+            
+            speedDownBtn.addEventListener('click', () => {
+                currentPlaybackRate = Math.max(0.2, currentPlaybackRate - 0.2);
+                updatePlaybackRate();
+            });
+            
+            // 播放尺寸控制
+            sizeSelect.addEventListener('change', () => {
+                const percentage = sizeSelect.value;
+                videoPlayer.style.width = `${percentage}%`;
+                videoPlayer.style.margin = '0 auto';
+            });
+            
+            // 文件夹路径标准化
+            videoFolderInput.addEventListener('blur', () => {
+                videoFolderInput.value = normalizeFolderPath(videoFolderInput.value);
+            });
+            
+            // 初始时间段事件绑定
+            attachSegmentEvents(document.querySelector('.segment-row'));
+        }
+        
+        // 其他函数保持不变
+        function normalizeFolderPath(path) {
+            if (!path) return '';
+            return path.replace(/[\\/]$/, '');
+        }
+        
+        function combinePathAndFileName(folderPath, fileName) {
+            if (!folderPath || !fileName) return '';
+            const normalizedFolder = normalizeFolderPath(folderPath);
+            return `${normalizedFolder}\\${fileName}`;
+        }
+        
+        function showStatus(message, isError = false) {
+            const uploadStatus = document.getElementById('uploadStatus');
+            const statusText = document.getElementById('statusText');
+            
+            statusText.textContent = message;
+            uploadStatus.classList.remove('hidden');
+            
+            if (isError) {
+                uploadStatus.className = 'status-message status-error';
+            } else {
+                uploadStatus.className = 'status-message status-success';
+                setTimeout(() => {
+                    uploadStatus.classList.add('hidden');
+                }, 3000);
+            }
+        }
+        
+        function copyToClipboard(text, successMessage) {
+            try {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showStatus(successMessage);
+                    }).catch(() => {
+                        fallbackCopy(text, successMessage);
+                    });
+                } else {
+                    fallbackCopy(text, successMessage);
+                }
+            } catch (err) {
+                console.error('复制失败:', err);
+                showStatus('复制失败，请手动复制', true);
+            }
+        }
+        
+        function fallbackCopy(text, successMessage) {
+            const copyTextarea = document.querySelector('textarea[style="position: absolute; width: 1px; height: 1px; opacity: 0;"]');
+            copyTextarea.value = text;
+            copyTextarea.select();
+            document.execCommand('copy');
+            showStatus(successMessage + '（兼容模式）');
+        }
+        
+        function convertToWindowsLineEndings(text) {
+            return text.replace(/\r\n|\r|\n/g, '\n').replace(/\n/g, '\r\n');
+        }
+        
+        function hasUnsupportedAnsiChars(text) {
+            const unsupportedChars = /[^\x00-\xFF\u4e00-\u9fa5]/g;
+            return unsupportedChars.test(text);
+        }
+        
+        function getFileExtension(fileName) {
+            if (!fileName) return '';
+            const extIndex = fileName.lastIndexOf('.');
+            return extIndex > -1 ? fileName.substring(extIndex) : '';
+        }
+        
+        function getFileNameWithoutExtension(fileName) {
+            if (!fileName) return '';
+            const extIndex = fileName.lastIndexOf('.');
+            return extIndex > -1 ? fileName.substring(0, extIndex) : fileName;
+        }
+        
+        function addNewSegment(button) {
+            const currentRow = button.closest('.segment-row');
+            const currentOrder = parseInt(currentRow.dataset.order);
+            
+            document.querySelectorAll('.segment-row').forEach(row => {
+                row.classList.remove('new-segment');
+            });
+            
+            const newOrder = segmentCount + 1;
+            segmentCount = newOrder;
+            
+            const newRow = document.createElement('div');
+            newRow.className = 'segment-row new-segment pulse';
+            newRow.dataset.order = newOrder;
+            newRow.dataset.index = newOrder - 1;
+            
+            newRow.innerHTML = `
+                <div class="segment-cell index">${newOrder}</div>
+                <div class="segment-cell start-time">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" class="start-time-input" placeholder="00:00:00.000" style="flex: 1;">
+                        <button class="set-start-btn btn btn-primary">当前位置</button>
+                    </div>
+                </div>
+                <div class="segment-cell end-time">
+                    <div style="display: flex; gap: 10px;">
+                        <button class="set-end-btn btn btn-primary">当前位置</button>
+                        <input type="text" class="end-time-input" placeholder="00:00:00.000" style="flex: 1;">
+                    </div>
+                </div>
+                <div class="segment-cell controls">
+                    <button class="add-segment-btn btn btn-add">+</button>
+                    <button class="remove-segment-btn btn btn-remove">-</button>
+                </div>
+            `;
+            
+            currentRow.parentNode.insertBefore(newRow, currentRow);
+            updateSegmentButtons();
+            attachSegmentEvents(newRow);
+            
+            const currentEndTime = currentRow.querySelector('.end-time-input').value;
+            if (currentEndTime) {
+                newRow.querySelector('.start-time-input').value = currentEndTime;
+            }
+            
+            validateSegment(newRow);
+            newRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function removeSegment(button) {
+            const rows = document.querySelectorAll('.segment-row');
+            if (rows.length <= 1) {
+                showStatus('至少保留一个时间段', true);
+                return;
+            }
+            
+            const rowToRemove = button.closest('.segment-row');
+            const removedOrder = parseInt(rowToRemove.dataset.order);
+            const isRemovedRowNew = rowToRemove.classList.contains('new-segment');
+            
+            rowToRemove.remove();
+            
+            const remainingRows = document.querySelectorAll('.segment-row');
+            segmentCount = remainingRows.length;
+            
+            remainingRows.forEach((row, index) => {
+                const currentOrder = parseInt(row.dataset.order);
+                if (currentOrder > removedOrder) {
+                    const newOrder = currentOrder - 1;
+                    row.dataset.order = newOrder;
+                    row.querySelector('.segment-cell.index').textContent = newOrder;
+                }
+                row.dataset.index = index;
+            });
+            
+            if (isRemovedRowNew && remainingRows.length > 0) {
+                remainingRows.forEach(row => {
+                    row.classList.remove('new-segment');
+                });
+                const maxOrder = Math.max(...Array.from(remainingRows).map(row => parseInt(row.dataset.order)));
+                const newCurrentRow = document.querySelector(`.segment-row[data-order="${maxOrder}"]`);
+                if (newCurrentRow) {
+                    newCurrentRow.classList.add('new-segment');
+                }
+            }
+            
+            updateSegmentButtons();
+            remainingRows.forEach(row => {
+                validateSegment(row);
+            });
+        }
+        
+        function updateSegmentButtons() {
+            const rows = document.querySelectorAll('.segment-row');
+            rows.forEach(row => {
+                const removeBtn = row.querySelector('.remove-segment-btn');
+                removeBtn.disabled = rows.length <= 1;
+            });
+        }
+        
+        function validateSegment(row) {
+            const currentOrder = parseInt(row.dataset.order);
+            const startTimeInput = row.querySelector('.start-time-input');
+            const startTime = parseTimeWithMs(startTimeInput.value);
+            
+            const prevOrder = currentOrder - 1;
+            const prevRow = document.querySelector(`.segment-row[data-order="${prevOrder}"]`);
+            
+            if (prevRow) {
+                const prevEndTimeInput = prevRow.querySelector('.end-time-input');
+                const prevEndTime = parseTimeWithMs(prevEndTimeInput.value);
+                
+                if (startTime < prevEndTime && !isNaN(prevEndTime) && !isNaN(startTime)) {
+                    startTimeInput.classList.add('invalid-time');
+                    return false;
+                } else {
+                    startTimeInput.classList.remove('invalid-time');
+                }
+            }
+            
+            const endTimeInput = row.querySelector('.end-time-input');
+            const endTime = parseTimeWithMs(endTimeInput.value);
+            
+            if (endTime <= startTime && !isNaN(endTime) && !isNaN(startTime)) {
+                endTimeInput.classList.add('invalid-time');
+                return false;
+            } else {
+                endTimeInput.classList.remove('invalid-time');
+            }
+            
+            return true;
+        }
+        
+        function validateAllSegments() {
+            const rows = Array.from(document.querySelectorAll('.segment-row')).sort((a, b) => {
+                return parseInt(a.dataset.order) - parseInt(b.dataset.order);
+            });
+            
+            let isValid = true;
+            
+            rows.forEach(row => {
+                if (!validateSegment(row)) {
+                    isValid = false;
+                }
+            });
+            
+            return isValid;
+        }
+        
+        function attachSegmentEvents(row) {
+            row.querySelector('.set-start-btn').addEventListener('click', function() {
+                const input = this.closest('.segment-cell').querySelector('.start-time-input');
+                const videoPlayer = document.getElementById('videoPlayer');
+                input.value = formatTimeWithMs(videoPlayer.currentTime);
+                validateSegment(row);
+            });
+            
+            row.querySelector('.set-end-btn').addEventListener('click', function() {
+                const input = this.closest('.segment-cell').querySelector('.end-time-input');
+                const videoPlayer = document.getElementById('videoPlayer');
+                input.value = formatTimeWithMs(videoPlayer.currentTime);
+                validateSegment(row);
+                
+                const addButton = row.querySelector('.add-segment-btn');
+                addNewSegment(addButton);
+            });
+            
+            row.querySelector('.add-segment-btn').addEventListener('click', function() {
+                addNewSegment(this);
+            });
+            
+            row.querySelector('.remove-segment-btn').addEventListener('click', function() {
+                removeSegment(this);
+            });
+            
+            row.querySelector('.start-time-input').addEventListener('input', function() {
+                validateSegment(row);
+            });
+            
+            row.querySelector('.end-time-input').addEventListener('input', function() {
+                validateSegment(row);
+                const nextOrder = parseInt(row.dataset.order) + 1;
+                const nextRow = document.querySelector(`.segment-row[data-order="${nextOrder}"]`);
+                if (nextRow) {
+                    validateSegment(nextRow);
+                }
+            });
+            
+            const inputs = row.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    document.querySelectorAll('.segment-row').forEach(r => {
+                        r.classList.remove('new-segment');
+                    });
+                    row.classList.add('new-segment');
+                });
+            });
+        }
+        
+        function validateAndGenerateCommand() {
+            const videoFolderInput = document.getElementById('videoFolder');
+            const videoFolder = normalizeFolderPath(videoFolderInput.value.trim());
+            
+            if (!videoFolder) {
+                videoFolderInput.focus();
+                showStatus('请填写原始视频所在文件夹', true);
+                return;
+            }
+            
+            if (!videoFile || !videoFileName) {
+                const browseBtn = document.getElementById('browseBtn');
+                browseBtn.focus();
+                showStatus('请先选择视频文件', true);
+                return;
+            }
+            
+            if (!validateAllSegments()) {
+                showStatus('时间段设置有误，请检查时间顺序', true);
+                return;
+            }
+            
+            const segments = Array.from(document.querySelectorAll('.segment-row'))
+                .sort((a, b) => parseInt(a.dataset.order) - parseInt(b.dataset.order))
+                .filter(row => {
+                    const endTime = row.querySelector('.end-time-input').value.trim();
+                    return endTime !== '';
+                })
+                .map(row => {
+                    return {
+                        startTime: row.querySelector('.start-time-input').value || '00:00:00.000',
+                        endTime: row.querySelector('.end-time-input').value
+                    };
+                });
+            
+            if (segments.length === 0) {
+                showStatus('请至少设置一个包含结束时间的时间段', true);
+                return;
+            }
+            
+            const fullPath = combinePathAndFileName(videoFolder, videoFileName);
+            if (hasUnsupportedAnsiChars(fullPath)) {
+                showStatus('警告：文件路径包含ANSI编码不支持的特殊字符，可能导致BAT文件运行失败', true);
+            }
+            
+            const outputMode = document.querySelector('input[name="outputMode"]:checked').value;
+            generateCommand(videoFolder, videoFileName, segments, outputMode);
+        }
+        
+        function updatePlaybackRate() {
+            const videoPlayer = document.getElementById('videoPlayer');
+            const speedValueEl = document.getElementById('speedValue');
+            videoPlayer.playbackRate = currentPlaybackRate;
+            speedValueEl.textContent = currentPlaybackRate.toFixed(1) + 'x';
+        }
+        
+        function handleFile(file) {
+            try {
+                if (!file.type.startsWith('video/')) {
+                    showStatus('请选择视频文件', true);
+                    return;
+                }
+                
+                videoFile = file;
+                videoFileName = file.name;
+                
+                const selectedFileNameEl = document.getElementById('selectedFileName');
+                const fileInfo = document.getElementById('fileInfo');
+                selectedFileNameEl.textContent = videoFileName;
+                fileInfo.classList.remove('hidden');
+                
+                const outputFileNameInput = document.getElementById('outputFileName');
+                const nameWithoutExt = getFileNameWithoutExtension(videoFileName);
+                const ext = getFileExtension(videoFileName);
+                outputFileNameInput.value = `${nameWithoutExt}-裁剪${ext}`;
+                
+                const videoSection = document.getElementById('videoSection');
+                videoSection.classList.remove('hidden');
+                
+                const videoPlayer = document.getElementById('videoPlayer');
+                const videoURL = URL.createObjectURL(file);
+                videoPlayer.src = videoURL;
+                videoPlayer.onloadedmetadata = function() {
+                    const firstRow = document.querySelector('.segment-row[data-order="1"]');
+                    if (firstRow) {
+                        const firstStartTimeInput = firstRow.querySelector('.start-time-input');
+                        const firstEndTimeInput = firstRow.querySelector('.end-time-input');
+                        
+                        if (firstStartTimeInput && firstEndTimeInput) {
+                            firstStartTimeInput.value = '00:00:00.000';
+                            firstEndTimeInput.value = formatTimeWithMs(videoPlayer.duration);
+                        }
+                    }
+                    
+                    const durationEl = document.getElementById('duration');
+                    durationEl.textContent = formatTimeWithMs(videoPlayer.duration);
+                    
+                    currentPlaybackRate = 1.0;
+                    updatePlaybackRate();
+                    videoPlayer.style.width = '100%';
+                };
+                
+                showStatus('视频加载成功，请填写视频所在文件夹路径');
+                
+            } catch (error) {
+                console.error('文件处理错误:', error);
+                showStatus('处理文件时出错: ' + error.message, true);
+            }
+        }
+        
+        function updateProgress() {
+            const videoPlayer = document.getElementById('videoPlayer');
+            if (isNaN(videoPlayer.duration)) return;
+            
+            const progressBar = document.getElementById('progressBar');
+            const currentTimeEl = document.getElementById('currentTime');
+            const percent = (videoPlayer.currentTime / videoPlayer.duration) * 100;
+            progressBar.value = percent;
+            currentTimeEl.textContent = formatTimeWithMs(videoPlayer.currentTime);
+        }
+        
+        function formatTimeWithMs(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            const ms = Math.floor((seconds - Math.floor(seconds)) * 1000);
+            
+            return [
+                h.toString().padStart(2, '0'),
+                m.toString().padStart(2, '0'),
+                s.toString().padStart(2, '0') + '.' + ms.toString().padStart(3, '0')
+            ].join(':');
+        }
+        
+        function parseTimeWithMs(timeString) {
+            if (!timeString) return NaN;
+            
+            const [timePart, msPart] = timeString.split('.');
+            const ms = msPart ? parseInt(msPart, 10) / 1000 : 0;
+            const parts = timePart.split(':').map(Number);
+            
+            let totalSeconds = ms;
+            if (parts.length === 3) {
+                totalSeconds += parts[0] * 3600 + parts[1] * 60 + parts[2];
+            } else if (parts.length === 2) {
+                totalSeconds += parts[0] * 60 + parts[1];
+            } else if (parts.length === 1) {
+                totalSeconds += parts[0];
+            } else {
+                return NaN;
+            }
+            
+            return totalSeconds;
+        }
+        
+        function generateCommand(videoFolder, videoFileName, segments, outputMode) {
+            const videoPath = combinePathAndFileName(videoFolder, videoFileName);
+            const quotedVideoPath = `"${videoPath}"`;
+            
+            let baseOutputFileName = document.getElementById('outputFileName').value.trim();
+            const ext = getFileExtension(videoFileName);
+            
+            if (!baseOutputFileName) {
+                const nameWithoutExt = getFileNameWithoutExtension(videoFileName);
+                baseOutputFileName = `${nameWithoutExt}-裁剪${ext}`;
+                document.getElementById('outputFileName').value = baseOutputFileName;
+            }
+            
+            const baseOutputNameWithoutExt = getFileNameWithoutExtension(baseOutputFileName);
+            const outputExt = getFileExtension(baseOutputFileName) || ext;
+            
+            let baseCommands = [];
+            let tempFiles = [];
+            
+            segments.forEach((segment, index) => {
+                const segmentIndex = index + 1;
+                let outputFileName, quotedOutputPath;
+                
+                if (outputMode === 'A') {
+                    outputFileName = `${baseOutputNameWithoutExt}-${segmentIndex}${outputExt}`;
+                    const outputPath = combinePathAndFileName(videoFolder, outputFileName);
+                    quotedOutputPath = `"${outputPath}"`;
+                } else {
+                    outputFileName = `temp_segment_${segmentIndex}${outputExt}`;
+                    const outputPath = combinePathAndFileName(videoFolder, outputFileName);
+                    quotedOutputPath = `"${outputPath}"`;
+                    tempFiles.push(quotedOutputPath);
+                }
+                
+                const cropCommand = `ffmpeg -i ${quotedVideoPath} -ss ${segment.startTime} -to ${segment.endTime} -c copy ${quotedOutputPath}`;
+                baseCommands.push(cropCommand);
+            });
+            
+            if (outputMode === 'B') {
+                const finalOutputPath = combinePathAndFileName(videoFolder, baseOutputFileName);
+                const quotedFinalOutputPath = `"${finalOutputPath}"`;
+                
+                const listFileName = "temp_segments.txt";
+                const quotedListFile = `"${combinePathAndFileName(videoFolder, listFileName)}"`;
+                
+                let listCommands = [];
+                tempFiles.forEach(file => {
+                    const filePath = file.replace(/"/g, "").replace(/\\/g, "\\\\");
+                    listCommands.push(`echo file '${filePath}' >> ${quotedListFile}`);
+                });
+                
+                const concatCommand = `ffmpeg -f concat -safe 0 -i ${quotedListFile} -c copy ${quotedFinalOutputPath}`;
+                
+                const cleanCommands = [
+                    `del ${quotedListFile}`,
+                    ...tempFiles.map(file => `del ${file}`)
+                ];
+                
+                baseCommands = [
+                    ...listCommands,
+                    ...baseCommands,
+                    concatCommand,
+                    ...cleanCommands
+                ];
+            }
+            
+            const baseCommand = baseCommands.join('\n');
+            const winRCommand = `cmd /c ${baseCommands.join('; ')}`;
+            
+            // 更新命令长度显示
+            const commandLength = winRCommand.length;
+            document.getElementById('commandLength').textContent = commandLength;
+            
+            // 更新警告显示
+            const winRWarningEl = document.getElementById('winRWarning');
+            if (commandLength > WIN_R_MAX_LENGTH) {
+                winRWarningEl.classList.remove('hidden');
+            } else {
+                winRWarningEl.classList.add('hidden');
+            }
+            
+            const batContent = `@echo off
+echo 开始处理视频...
+${baseCommand}
+echo.
+echo 处理完成！
+${outputMode === 'A' ? 
+  `echo 输出文件已保存到: ${videoFolder}` : 
+  `echo 输出文件: ${combinePathAndFileName(videoFolder, baseOutputFileName)}`}
+pause`;
+            
+            document.getElementById('ffmpegCommandWithCmd').textContent = winRCommand;
+            document.getElementById('ffmpegCommandWithoutCmd').textContent = baseCommand;
+            document.getElementById('batContent').textContent = batContent;
+            document.getElementById('commandSection').classList.remove('hidden');
+            
+            document.getElementById('commandSection').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function downloadAnsiFormatBatFile() {
+            try {
+                let batContent = document.getElementById('batContent').textContent;
+                const windowsLineEndingContent = convertToWindowsLineEndings(batContent);
+                
+                if (hasUnsupportedAnsiChars(windowsLineEndingContent)) {
+                    if (!confirm('警告：BAT文件包含ANSI编码不支持的特殊字符，可能导致运行失败。是否仍要下载？')) {
+                        return;
+                    }
+                }
+                
+                const blob = new Blob([windowsLineEndingContent], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'process_video.bat';
+                document.body.appendChild(a);
+                a.click();
+                
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+                
+                showStatus('BAT文件已下载（ANSI编码）');
+            } catch (error) {
+                console.error('生成文件失败:', error);
+                showStatus('生成文件失败: ' + error.message, true);
+            }
+        }
+    </script>
+</body>
+</html>
